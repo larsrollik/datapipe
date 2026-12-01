@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
-    { name = "Lars B. Rollik", email = "lars@rollik.me" },
+    { name = "Lars B. Rollik", email = "code@rollik.me" },
 ]
 dependencies = [
     "pyyaml>=6",   # parse StitchIt recipe_*.yml
