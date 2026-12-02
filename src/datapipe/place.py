@@ -44,12 +44,24 @@ def _id_tokens(name: str) -> set[str]:
 
     "t013" and "GPe160" say which animal this is; "HL", "sample" and "GPe" do not, so they cannot
     reconcile two names that disagree.
+
+    A two-brain run may abbreviate its second animal to the bare number: "HL_t101_102" holds t101
+    and t102. A digits-only token that follows a letter-prefixed one of the same width also yields
+    that prefix + number ("102" -> "t102"); the bare number is kept too.
     """
-    return {
-        part.lower()
-        for part in re.split(r"[^A-Za-z0-9]+", name or "")
-        if part and any(ch.isdigit() for ch in part)
-    }
+    out: set[str] = set()
+    prefix: tuple[str, int] | None = None
+    for part in re.split(r"[^A-Za-z0-9]+", name or ""):
+        if not part or not any(ch.isdigit() for ch in part):
+            continue
+        tok = part.lower()
+        out.add(tok)
+        m = re.fullmatch(r"([a-z]+)(\d+)", tok)
+        if m:
+            prefix = (m.group(1), len(m.group(2)))
+        elif tok.isdigit() and prefix and len(tok) == prefix[1]:
+            out.add(prefix[0] + tok)
+    return out
 
 
 @dataclass

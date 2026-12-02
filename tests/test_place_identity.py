@@ -12,6 +12,8 @@ def test_id_tokens_keeps_only_the_parts_that_name_an_animal():
     assert _id_tokens("HL_t013_t017_FPOF10") == {"t013", "t017", "fpof10"}
     # words shared by every scan of a rig say nothing about which animal it is
     assert _id_tokens("HL_GPe_nameless") == set()
+    # a second brain abbreviated to its number inherits the first one's prefix
+    assert _id_tokens("HL_t101_102") == {"t101", "102", "t102"}
 
 
 @pytest.mark.parametrize(
@@ -23,6 +25,7 @@ def test_id_tokens_keeps_only_the_parts_that_name_an_animal():
         ("T11", "HL_T11_T12_T14"),  # three brains in one run
         ("HL_GPe160", "HL_LM_L_R_GPe160_GPe174"),
         ("HL_t008_205", "HL_t008_205"),  # one brain: the names are simply equal
+        ("t102", "HL_t101_102"),  # two brains, the second abbreviated to its number
     ],
 )
 def test_a_run_carrying_the_recipe_id_is_consistent(recipe, run):
@@ -37,6 +40,8 @@ def test_a_run_carrying_the_recipe_id_is_consistent(recipe, run):
         ("t013", "HL_s121_A323"),  # a different animal entirely
         ("t013", "HL_seq130"),  # 130 must not reconcile with t013 through a bare 13
         ("EJT38", "EJT48"),  # the mislabelling this check exists for
+        ("t103", "HL_t101_102"),  # the abbreviation names t102, not t103
+        ("t02", "HL_t101_02"),  # a different width is not the same identifier
         (
             "HL_GPe_nameless",
             "HL_GPe_other",
