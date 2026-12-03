@@ -12,6 +12,8 @@ def test_id_tokens_keeps_only_the_parts_that_name_an_animal():
     assert _id_tokens("HL_t013_t017_FPOF10") == {"t013", "t017", "fpof10"}
     # words shared by every scan of a rig say nothing about which animal it is
     assert _id_tokens("HL_GPe_nameless") == set()
+    # a second brain abbreviated to its number inherits the first one's prefix
+    assert _id_tokens("HL_t101_102") == {"t101", "102", "t102"}
 
 
 @pytest.mark.parametrize(
@@ -23,6 +25,7 @@ def test_id_tokens_keeps_only_the_parts_that_name_an_animal():
         ("T11", "HL_T11_T12_T14"),  # three brains in one run
         ("HL_GPe160", "HL_LM_L_R_GPe160_GPe174"),
         ("HL_t008_205", "HL_t008_205"),  # one brain: the names are simply equal
+        ("t102", "HL_t101_102"),  # two brains, the second abbreviated to its number
     ],
 )
 def test_a_run_carrying_the_recipe_id_is_consistent(recipe, run):
@@ -37,6 +40,8 @@ def test_a_run_carrying_the_recipe_id_is_consistent(recipe, run):
         ("t013", "HL_s121_A323"),  # a different animal entirely
         ("t013", "HL_seq130"),  # 130 must not reconcile with t013 through a bare 13
         ("EJT38", "EJT48"),  # the mislabelling this check exists for
+        ("t103", "HL_t101_102"),  # the abbreviation names t102, not t103
+        ("t02", "HL_t101_02"),  # a different width is not the same identifier
         (
             "HL_GPe_nameless",
             "HL_GPe_other",
@@ -58,7 +63,7 @@ def test_without_a_recipe_two_run_names_are_still_ambiguous():
 
 def test_check_identity_still_refuses_the_wrong_subject_and_says_why():
     ident = Identity(recipe_id="t013", acqlog_ids={"HL_t013_t017_FPOF10"})
-    problems = check_identity(ident, "t013_acute_m1102591_211", roster=None)
+    problems = check_identity(ident, "t013_acute_m1000001_001", roster=None)
     assert len(problems) == 1
     assert "different animals" in problems[0]
     assert "disagrees with itself" not in problems[0]
@@ -68,17 +73,17 @@ def test_check_identity_accepts_the_subject_a_roster_relates_to_the_scan(tmp_pat
     roster = tmp_path / "roster.yaml"
     roster.write_text(
         "subjects:\n"
-        "- lgcy_id: t013_acute_m1102591_211\n"
+        "- lgcy_id: t013_acute_m1000001_001\n"
         "  src_names: [t013, HL_t013_t017_FPOF10]\n"
     )
     ident = Identity(recipe_id="t013", acqlog_ids={"HL_t013_t017_FPOF10"})
-    assert check_identity(ident, "t013_acute_m1102591_211", roster=roster) == []
+    assert check_identity(ident, "t013_acute_m1000001_001", roster=roster) == []
     # and the roster does not widen it to a subject it does not name
-    assert check_identity(ident, "t017_acute_m1102265_213", roster=roster)
+    assert check_identity(ident, "t017_acute_m1000002_002", roster=roster)
 
 
 def test_a_scan_that_states_no_identity_is_refused():
-    problems = check_identity(Identity(), "t013_acute_m1102591_211", roster=None)
+    problems = check_identity(Identity(), "t013_acute_m1000001_001", roster=None)
     assert len(problems) == 1
     assert "states no sample identity" in problems[0]
 
@@ -88,7 +93,7 @@ def test_register_output_dir_overrides_the_composed_path(tmp_path):
     from datapipe.models.serialsection import SerialSectionSample
     from datapipe.register import plan_registration
 
-    sample_dir = tmp_path / "t013_acute_m1102591_211__20261012_141941__serial_section"
+    sample_dir = tmp_path / "t013_acute_m1000001_001__20261012_141941__serial_section"
     channel = sample_dir / "stitchedImages_100" / "3"
     channel.mkdir(parents=True)
     sample = SerialSectionSample(
