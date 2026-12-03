@@ -63,7 +63,7 @@ def test_without_a_recipe_two_run_names_are_still_ambiguous():
 
 def test_check_identity_still_refuses_the_wrong_subject_and_says_why():
     ident = Identity(recipe_id="t013", acqlog_ids={"HL_t013_t017_FPOF10"})
-    problems = check_identity(ident, "t013_acute_m1102591_211", roster=None)
+    problems = check_identity(ident, "t013_acute_m1000001_001", roster=None)
     assert len(problems) == 1
     assert "different animals" in problems[0]
     assert "disagrees with itself" not in problems[0]
@@ -73,17 +73,17 @@ def test_check_identity_accepts_the_subject_a_roster_relates_to_the_scan(tmp_pat
     roster = tmp_path / "roster.yaml"
     roster.write_text(
         "subjects:\n"
-        "- lgcy_id: t013_acute_m1102591_211\n"
+        "- lgcy_id: t013_acute_m1000001_001\n"
         "  src_names: [t013, HL_t013_t017_FPOF10]\n"
     )
     ident = Identity(recipe_id="t013", acqlog_ids={"HL_t013_t017_FPOF10"})
-    assert check_identity(ident, "t013_acute_m1102591_211", roster=roster) == []
+    assert check_identity(ident, "t013_acute_m1000001_001", roster=roster) == []
     # and the roster does not widen it to a subject it does not name
-    assert check_identity(ident, "t017_acute_m1102265_213", roster=roster)
+    assert check_identity(ident, "t017_acute_m1000002_002", roster=roster)
 
 
 def test_a_scan_that_states_no_identity_is_refused():
-    problems = check_identity(Identity(), "t013_acute_m1102591_211", roster=None)
+    problems = check_identity(Identity(), "t013_acute_m1000001_001", roster=None)
     assert len(problems) == 1
     assert "states no sample identity" in problems[0]
 
@@ -93,7 +93,7 @@ def test_register_output_dir_overrides_the_composed_path(tmp_path):
     from datapipe.models.serialsection import SerialSectionSample
     from datapipe.register import plan_registration
 
-    sample_dir = tmp_path / "t013_acute_m1102591_211__20261012_141941__serial_section"
+    sample_dir = tmp_path / "t013_acute_m1000001_001__20261012_141941__serial_section"
     channel = sample_dir / "stitchedImages_100" / "3"
     channel.mkdir(parents=True)
     sample = SerialSectionSample(
